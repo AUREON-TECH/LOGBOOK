@@ -1,8 +1,46 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#070d1a"><title>Acesso pessoal | Portal X</title><style>*{box-sizing:border-box}body{margin:0;background:#070d1a;color:#eff8ff;font:15px system-ui;min-height:100dvh;display:grid;place-items:center;padding:24px}main{width:min(420px,100%);padding:28px;background:#10213a;border:1px solid #285777;border-radius:24px}h1{font-size:25px}p{color:#a9c0d9;line-height:1.6}a{display:block;text-align:center;background:#1275bd;border-radius:12px;padding:13px;color:white;text-decoration:none;font-weight:700}</style></head><body><main><h1>Seu espaço pessoal</h1><p id="status">Conferindo seu acesso…</p><a href="https://aureon-tech.github.io/PORTAL-/?login=1&v=4">Entrar pelo Portal X</a></main><script>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<title>DIÁRIO DE BORDO | Portal X</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#000000;color:#ffffff;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background-image:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(212,175,55,.14),transparent 70%)}
+  main{width:min(440px,100%);padding:40px 32px 32px;background:#0a0a0a;border:1px solid #2a2a2a;border-top:3px solid #d4af37;border-radius:24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.8)}
+  .star{color:#d4af37;font-size:40px;line-height:1;text-shadow:0 0 24px rgba(212,175,55,.55)}
+  h1{margin:14px 0 2px;font-size:30px;letter-spacing:3px;font-weight:800}
+  h1 span{color:#d4af37}
+  .sub{margin:0 0 18px;color:#d4af37;font-size:13px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase}
+  .desc{margin:0 0 8px;color:#cccccc}
+  #status{margin:14px 0 22px;color:#ffffff;font-weight:600}
+  a{display:block;text-align:center;background:linear-gradient(180deg,#e8c85a,#d4af37);border-radius:14px;padding:15px;color:#000000;text-decoration:none;font-weight:800;font-size:16px;letter-spacing:.4px;box-shadow:0 8px 24px rgba(212,175,55,.28);transition:filter .15s ease,transform .15s ease}
+  a:hover,a:focus{filter:brightness(1.08);transform:translateY(-1px)}
+  .foot{margin:20px 0 0;color:#777777;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+  @media (max-width:480px){main{padding:32px 22px 26px}h1{font-size:25px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="star" aria-hidden="true">✦</div>
+  <h1>DIÁRIO DE <span>BORDO</span></h1>
+  <p class="sub">Seu espaço pessoal</p>
+  <p class="desc">Este é o espaço pessoal do proprietário. A entrada é feita com a sua conta pelo <strong>PORTAL X</strong>.</p>
+  <p id="status">Conferindo seu acesso…</p>
+  <a href="https://aureon-tech.github.io/PORTAL-/?login=1&v=4">Entrar pelo Portal X</a>
+  <p class="foot">AUREON · Portal X</p>
+</main>
+<script>
 (async()=>{'use strict';const id="diario",base='https://veznreiamwstlulkpocz.supabase.co',key='sb_publishable_7ukoyUiZh73XRZxzBDhqjw_OsvJ8_JB',storage='portal-x-session-v1';const status=document.getElementById('status');
-try{let s=JSON.parse(sessionStorage.getItem(storage)||'null');if(!s?.access_token)throw Error('Entre com a conta do proprietário para abrir este aplicativo.');
-if(s.expires_at<Date.now()/1000+30){const r=await fetch(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token}),cache:'no-store'});if(!r.ok)throw Error('Sua sessão terminou. Entre novamente.');const v=await r.json();s={...v,expires_at:Date.now()/1000+v.expires_in};sessionStorage.setItem(storage,JSON.stringify(s));}
+try{let s=null,store=null;for(const st of [localStorage,sessionStorage]){try{const v=JSON.parse(st.getItem(storage)||'null');if(v&&v.access_token){if(v.savedAt&&Date.now()-v.savedAt>30*24*3600*1000){st.removeItem(storage);continue;}s=v;store=st;break;}}catch{}}
+if(!s)throw Error('Entre com a conta do proprietário para abrir este aplicativo.');
+if(s.expires_at<Date.now()/1000+30){const r=await fetch(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token}),cache:'no-store'});if(!r.ok)throw Error('Sua sessão terminou. Entre novamente.');const v=await r.json();s={...v,expires_at:Date.now()/1000+v.expires_in,savedAt:Date.now()};store.setItem(storage,JSON.stringify(s));}
 const r=await fetch(base+'/rest/v1/portal_pages?select=html&app_id=eq.'+encodeURIComponent(id),{headers:{apikey:key,Authorization:'Bearer '+s.access_token},cache:'no-store'});if(!r.ok)throw Error('Sua sessão terminou. Entre novamente.');const rows=await r.json();if(!rows[0]?.html)throw Error('Este aplicativo é exclusivo da conta do proprietário.');
 document.open();document.write(rows[0].html);document.close();
 }catch(e){status.textContent=e.message||'Não foi possível conferir seu acesso.';}
-})();</script></body></html>
+})();
+</script>
+</body>
+</html>
